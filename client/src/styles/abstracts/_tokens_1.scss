@@ -1,0 +1,249 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// Design tokens · Part II Design System (pages 06–08)
+// A light, pastel theme: soft periwinkle brand, cool-tinted neutrals, low-saturation
+// fills with dark ink on top. Components read CSS custom properties only, so dark mode
+// is just a second set of values.
+// ─────────────────────────────────────────────────────────────────────────────
+
+@use 'sass:map';
+@use 'sass:list';
+@use 'sass:color';
+
+$primary: (
+  50: #f3f5ff,
+  100: #e6eaff,
+  200: #d0d7ff,
+  300: #b4bffb,
+  400: #97a5f7,
+  500: #7d8df2,
+  600: #5d6fe0,
+  700: #4553b8,
+  800: #343f8c,
+);
+
+$gray: (
+  0: #ffffff,
+  25: #fafbfd,
+  50: #f4f6fa,
+  100: #eaedf4,
+  200: #dde1e8,
+  300: #c5cbd9,
+  400: #9aa3b5,
+  500: #6b738d,
+  600: #4f5870,
+  700: #383f55,
+  800: #262b3d,
+  900: #181c2b,
+);
+
+// Request status colours: pastel fill, dark text, dot (repeated in timeline nodes, steppers, legends)
+$status: (
+  pending: (bg: #fff1d6, fg: #7a4f00, dot: #f5b94a),
+  approved: (bg: #ddf5e7, fg: #145c3b, dot: #5fc093),
+  rejected: (bg: #ffe0e3, fg: #9a2536, dot: #f2808e),
+  sent-back: (bg: #ede3ff, fg: #52349c, dot: #b596f5),
+  withdrawn: (bg: #eceff3, fg: #434c5c, dot: #9aa5b4),
+  cancelled: (bg: #e3edf5, fg: #2f4f68, dot: #8fb4d3),
+  escalated: (bg: #ffe6d5, fg: #8e4311, dot: #f7a26b),
+);
+
+$roles: (
+  employee: (bg: #dcebfb, fg: #1f4e7a),
+  manager: (bg: #ede3ff, fg: #52349c),
+  hr: (bg: #ffe0ec, fg: #9a2551),
+  admin: (bg: #fff1d6, fg: #7a4f00),
+);
+
+$types: (
+  leave: (bg: #dcebfb, fg: #1f4e7a),
+  wfh: (bg: #ddf5e7, fg: #145c3b),
+  expense: (bg: #ffe6d5, fg: #8e4311),
+);
+
+$chart: (#97a5f7, #7fd1b3, #f5b94a, #f2808e, #b596f5, #8fc3e8);
+
+// Avatars: 6 pastel backgrounds picked from a hash of the name
+$avatar: (
+  (bg: #dcebfb, fg: #1f4e7a),
+  (bg: #ffe0ec, fg: #9a2551),
+  (bg: #d7f2ec, fg: #145c4f),
+  (bg: #fff1d6, fg: #7a4f00),
+  (bg: #ede3ff, fg: #52349c),
+  (bg: #ffe6d5, fg: #8e4311),
+);
+
+// Spacing scale · 4 px base
+$space: (2xs: 4px, xs: 8px, sm: 12px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px, 3xl: 64px);
+
+// Border radius
+$radius: (sm: 6px, md: 10px, lg: 12px, xl: 16px, 2xl: 20px, full: 999px);
+
+// Typography scale · Inter, system fallback: size / line-height / weight
+$type: (
+  display: (40px, 48px, 700),
+  h1: (30px, 38px, 700),
+  h2: (24px, 32px, 700),
+  h3: (20px, 28px, 600),
+  title: (16px, 24px, 600),
+  body-l: (16px, 26px, 400),
+  body: (14px, 22px, 400),
+  small: (12px, 18px, 400),
+  label: (11px, 14px, 600),
+);
+
+// Layout
+$topbar-height: 64px;
+$tap-target: 44px;
+$field-height: 42px;
+$card-padding: 20px;
+$row-height: 52px;
+$drawer-width: 420px;
+$content-max: 1200px;
+
+:root {
+  // Brand & neutrals
+  @each $k, $v in $primary { --primary-#{$k}: #{$v}; }
+  @each $k, $v in $gray { --gray-#{$k}: #{$v}; }
+
+  // Semantic surfaces (light)
+  --bg-base: #f6f7fc;
+  --bg-surface: #ffffff;
+  --bg-elevated: #ffffff;
+  --bg-sunken: #eef0f8;
+  --border: #e3e6f0;
+  --border-strong: #d3d8e6;
+  --text-primary: #1e2340;
+  --text-secondary: #5a6280;
+  --text-tertiary: #6b738d;
+  --primary: #97a5f7;
+  --primary-hover: #8696f4;
+  --primary-ink: #141a47;
+  --primary-soft: #e6eaff;
+  --primary-text: #4553b8;
+  --focus: #5d6fe0;
+  --scrim: rgba(30, 35, 64, 0.35);
+
+  // Status
+  @each $name, $s in $status {
+    --status-#{$name}-bg: #{map.get($s, bg)};
+    --status-#{$name}-fg: #{map.get($s, fg)};
+    --status-#{$name}-dot: #{map.get($s, dot)};
+  }
+  @each $name, $s in $roles {
+    --role-#{$name}-bg: #{map.get($s, bg)};
+    --role-#{$name}-fg: #{map.get($s, fg)};
+  }
+  @each $name, $s in $types {
+    --type-#{$name}-bg: #{map.get($s, bg)};
+    --type-#{$name}-fg: #{map.get($s, fg)};
+  }
+  @for $i from 1 through list.length($avatar) {
+    $a: list.nth($avatar, $i);
+    --avatar-#{$i}-bg: #{map.get($a, bg)};
+    --avatar-#{$i}-fg: #{map.get($a, fg)};
+  }
+  @for $i from 1 through list.length($chart) {
+    --chart-#{$i}: #{list.nth($chart, $i)};
+  }
+
+  // Feedback
+  --success-bg: #ddf5e7;
+  --success-fg: #145c3b;
+  --success-line: #5fc093;
+  --error-bg: #ffe0e3;
+  --error-fg: #9a2536;
+  --error-line: #f2808e;
+  --error-field: #fff5f6;
+  --warning-bg: #fff1d6;
+  --warning-fg: #7a4f00;
+  --warning-line: #f5b94a;
+  --info-bg: #dfeefb;
+  --info-fg: #1f4e7a;
+  --info-line: #8fc3e8;
+
+  // Elevation · five levels
+  --elev-0: none;
+  --elev-1: 0 1px 2px rgba(30, 35, 64, 0.04), 0 1px 3px rgba(30, 35, 64, 0.04);
+  --elev-2: 0 4px 12px rgba(30, 35, 64, 0.07), 0 1px 3px rgba(30, 35, 64, 0.05);
+  --elev-3: 0 10px 28px rgba(30, 35, 64, 0.12), 0 2px 6px rgba(30, 35, 64, 0.06);
+  --elev-4: 0 22px 48px rgba(30, 35, 64, 0.18), 0 4px 12px rgba(30, 35, 64, 0.08);
+
+  // Motion tokens
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-decelerate: cubic-bezier(0, 0, 0, 1);
+  --ease-accelerate: cubic-bezier(0.3, 0, 1, 1);
+  --ease-emphasis: cubic-bezier(0.3, 0, 0.1, 1);
+  --dur-instant: 80ms;
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 320ms;
+  --dur-page: 450ms;
+  --dur-shimmer: 1.4s;
+
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  color-scheme: light;
+}
+
+// Dark mode (Brownie): tuned equivalents; status fills become low-opacity tints so meaning is unchanged
+@mixin dark-tokens {
+  --bg-base: #12141f;
+  --bg-surface: #1b1e2e;
+  --bg-elevated: #242842;
+  --bg-sunken: #161927;
+  --border: #2e3350;
+  --border-strong: #3a4064;
+  --text-primary: #eceffe;
+  --text-secondary: #a9b0cc;
+  --text-tertiary: #8e96b4;
+  --primary: #a5b1ff;
+  --primary-hover: #b6c0ff;
+  --primary-ink: #10143a;
+  --primary-soft: rgba(151, 165, 247, 0.16);
+  --primary-text: #b4bffb;
+  --focus: #a5b1ff;
+  --scrim: rgba(5, 6, 14, 0.6);
+  --gray-0: #1b1e2e;
+  --gray-25: #1f2234;
+  --gray-50: #202436;
+  --gray-100: #262a40;
+  --gray-200: #2e3350;
+  --primary-50: rgba(151, 165, 247, 0.08);
+  --primary-100: rgba(151, 165, 247, 0.16);
+  --primary-200: rgba(151, 165, 247, 0.28);
+
+  @each $name, $s in $status {
+    --status-#{$name}-bg: #{color.change(map.get($s, dot), $alpha: 0.16)};
+    --status-#{$name}-fg: #{color.mix(map.get($s, dot), #ffffff, 55%)};
+  }
+  @each $name, $s in $roles {
+    --role-#{$name}-bg: #{color.change(map.get($s, fg), $alpha: 0.32)};
+    --role-#{$name}-fg: #{color.mix(map.get($s, bg), #ffffff, 60%)};
+  }
+  @each $name, $s in $types {
+    --type-#{$name}-bg: #{color.change(map.get($s, fg), $alpha: 0.32)};
+    --type-#{$name}-fg: #{color.mix(map.get($s, bg), #ffffff, 60%)};
+  }
+  @for $i from 1 through list.length($avatar) {
+    $a: list.nth($avatar, $i);
+    --avatar-#{$i}-bg: #{color.change(map.get($a, fg), $alpha: 0.4)};
+    --avatar-#{$i}-fg: #{color.mix(map.get($a, bg), #ffffff, 50%)};
+  }
+  --success-bg: rgba(95, 192, 147, 0.16);
+  --success-fg: #9fdcbf;
+  --error-bg: rgba(242, 128, 142, 0.16);
+  --error-fg: #f6b3bb;
+  --error-field: rgba(242, 128, 142, 0.08);
+  --warning-bg: rgba(245, 185, 74, 0.16);
+  --warning-fg: #f8d28f;
+  --info-bg: rgba(143, 195, 232, 0.16);
+  --info-fg: #bcdbf1;
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elev-2: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --elev-3: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --elev-4: 0 22px 48px rgba(0, 0, 0, 0.55);
+  color-scheme: dark;
+}
+
+:root[data-theme='dark'] {
+  @include dark-tokens;
+}

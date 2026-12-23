@@ -1,0 +1,94 @@
+/**
+ * @layer constants
+ * @module enums
+ * @spec API Base Configuration (roles) · Annexure: Request Lifecycle statuses
+ * Vocabulary only: approval chains, thresholds and timeouts live in the DB (Workflow).
+ */
+const ROLES = Object.freeze({ EMPLOYEE: 'EMPLOYEE', MANAGER: 'MANAGER', HR: 'HR', ADMIN: 'ADMIN' });
+
+const REQUEST_TYPES = Object.freeze({ LEAVE: 'LEAVE', WFH: 'WFH', EXPENSE: 'EXPENSE' });
+
+const REQUEST_STATUS = Object.freeze({
+  PENDING: 'PENDING',
+  SENT_BACK: 'SENT_BACK',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  WITHDRAWN: 'WITHDRAWN',
+  CANCELLED: 'CANCELLED',
+});
+
+const FINAL_STATUSES = Object.freeze([
+  REQUEST_STATUS.REJECTED,
+  REQUEST_STATUS.WITHDRAWN,
+  REQUEST_STATUS.CANCELLED,
+]);
+
+/** Lifecycle actions, as recorded in the audit trail */
+const ACTIONS = Object.freeze({
+  CREATED: 'CREATED',
+  APPROVE: 'APPROVE',
+  REJECT: 'REJECT',
+  SEND_BACK: 'SEND_BACK',
+  RESUBMIT: 'RESUBMIT',
+  WITHDRAW: 'WITHDRAW',
+  CANCEL: 'CANCEL',
+  ESCALATE: 'ESCALATE',
+  // Organisation / admin actions
+  USER_UPDATED: 'USER_UPDATED',
+  MANAGER_CHANGE_REQUESTED: 'MANAGER_CHANGE_REQUESTED',
+  MANAGER_CHANGE_APPROVED: 'MANAGER_CHANGE_APPROVED',
+  MANAGER_CHANGE_REJECTED: 'MANAGER_CHANGE_REJECTED',
+  WORKFLOW_CREATED: 'WORKFLOW_CREATED',
+  WORKFLOW_UPDATED: 'WORKFLOW_UPDATED',
+  DELEGATION_CREATED: 'DELEGATION_CREATED',
+  DELEGATION_REMOVED: 'DELEGATION_REMOVED',
+});
+
+const ENTITY_TYPES = Object.freeze({
+  REQUEST: 'REQUEST',
+  USER: 'USER',
+  WORKFLOW: 'WORKFLOW',
+  MANAGER_CHANGE: 'MANAGER_CHANGE',
+  DELEGATION: 'DELEGATION',
+});
+
+const APPROVER_TYPES = Object.freeze({ REPORTING_MANAGER: 'REPORTING_MANAGER', ROLE: 'ROLE' });
+
+/** Which request fields a workflow condition may test, per request type */
+const CONDITION_FIELDS = Object.freeze({
+  LEAVE: ['days'],
+  WFH: ['days'],
+  EXPENSE: ['amount'],
+});
+
+const CONDITION_OPERATORS = Object.freeze(['gt', 'gte', 'lt', 'lte', 'eq']);
+
+const TIMEOUT_UNITS = Object.freeze({ MINUTES: 'MINUTES', HOURS: 'HOURS' });
+
+const EXPENSE_CATEGORIES = Object.freeze(['TRAVEL', 'MEALS', 'ACCOMMODATION', 'SUPPLIES', 'OTHER']);
+
+const MANAGER_CHANGE_STATUS = Object.freeze({ PENDING: 'PENDING', APPROVED: 'APPROVED', REJECTED: 'REJECTED' });
+
+const NOTIFICATION_TYPES = Object.freeze({
+  ASSIGNMENT: 'ASSIGNMENT',
+  DECISION: 'DECISION',
+  ESCALATION: 'ESCALATION',
+  MANAGER_CHANGE: 'MANAGER_CHANGE',
+  DELEGATION: 'DELEGATION',
+});
+
+module.exports = {
+  ROLES,
+  REQUEST_TYPES,
+  REQUEST_STATUS,
+  FINAL_STATUSES,
+  ACTIONS,
+  ENTITY_TYPES,
+  APPROVER_TYPES,
+  CONDITION_FIELDS,
+  CONDITION_OPERATORS,
+  TIMEOUT_UNITS,
+  EXPENSE_CATEGORIES,
+  MANAGER_CHANGE_STATUS,
+  NOTIFICATION_TYPES,
+};

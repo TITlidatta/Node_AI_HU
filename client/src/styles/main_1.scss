@@ -1,0 +1,11 @@
+// ApproveIt design system entry · SCSS only, no UI libraries
+// Order: tokens (custom properties) → base → atoms → molecules → layout → feature partials by milestone
+@use 'abstracts/tokens_1';
+@use 'base/base_1';
+@use 'components/atoms_1';
+@use 'components/molecules_1';
+@use 'components/layout_1';
+@use 'components/requests_2';
+@use 'components/approvals_3';
+@use 'components/dashboard_4';
+@use 'components/lists_5';
