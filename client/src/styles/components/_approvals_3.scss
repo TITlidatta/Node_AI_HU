@@ -1,0 +1,280 @@
+// Request detail (pages 26–29) · approval stepper · audit timeline · action bar · decision dialogs ·
+// conflict notice · SLA ring · approval inbox (pages 31–32) · delegations (page 33)
+@use '../abstracts/tokens_1' as t;
+@use '../abstracts/mixins_1' as *;
+
+// ── Request detail layout ──────────────────────────────────────────────────
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 24px;
+  align-items: start;
+  @include tablet-down { grid-template-columns: 1fr; }
+  &__main { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  &__side { display: flex; flex-direction: column; gap: 16px; position: sticky; top: t.$topbar-height + 24px; @include tablet-down { position: static; } }
+  &__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+  &__title { @include type(h1); font-size: 28px; line-height: 36px; letter-spacing: -0.4px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; @include mobile { font-size: 22px; line-height: 30px; } }
+  &__meta { margin-top: 6px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--text-secondary); font-size: 13.5px; }
+  &__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; @include mobile { grid-template-columns: 1fr 1fr; } }
+  &__fact { padding: 4px 16px; border-left: 1px solid var(--border); &:first-child { border-left: 0; padding-left: 0; } @include mobile { border-left: 0; padding: 6px 0; } }
+  &__fact-label { @include type(label); color: var(--text-tertiary); margin-bottom: 4px; }
+  &__fact-value { font-weight: 700; font-size: 16px; }
+  &__reason { margin-top: 18px; padding: 14px 16px; border-radius: radius(lg); background: var(--bg-base); line-height: 22px; white-space: pre-wrap; }
+}
+
+// Status hero banner (sent back / rejected / approved / no-manager)
+.hero {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: radius(xl);
+  margin-bottom: 20px;
+  &__icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; background: color-mix(in srgb, currentColor 12%, transparent); }
+  &__title { font-weight: 700; font-size: 15px; }
+  &__text { font-size: 13.5px; margin-top: 2px; line-height: 20px; }
+  &__quote { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--bg-surface); color: var(--text-primary); font-size: 13.5px; display: flex; gap: 10px; }
+  &__actions { margin-left: auto; display: flex; gap: 8px; align-self: center; @include mobile { margin-left: 0; width: 100%; > .btn { flex: 1; } } }
+  @include mobile { flex-wrap: wrap; }
+  &--sent-back { @include tone(status, sent-back); }
+  &--rejected { @include tone(status, rejected); }
+  &--approved { @include tone(status, approved); }
+  &--pending { @include tone(status, pending); }
+  &--withdrawn { @include tone(status, withdrawn); }
+  &--cancelled { @include tone(status, cancelled); }
+  &--info { background: var(--primary-soft); color: var(--primary-text); }
+}
+
+// ── Approval stepper ───────────────────────────────────────────────────────
+.stepper {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  &__step { flex: 1; min-width: 150px; position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding-right: 12px; }
+  &__rail { display: flex; align-items: center; width: 100%; }
+  &__node {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    flex: none;
+    font-weight: 700;
+    font-size: 13px;
+    background: var(--bg-sunken);
+    color: var(--text-tertiary);
+    border: 2px solid var(--bg-surface);
+    box-shadow: 0 0 0 1px var(--border);
+  }
+  &__line { flex: 1; height: 2px; margin: 0 8px; background: var(--border); border-radius: 2px; }
+  &__step:last-child .stepper__line { display: none; }
+  &__name { font-weight: 600; font-size: 13.5px; }
+  &__who { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-secondary); }
+  &__when { @include type(small); color: var(--text-tertiary); }
+  &__step.is-approved { .stepper__node { background: var(--status-approved-bg); color: var(--status-approved-fg); box-shadow: 0 0 0 1px var(--status-approved-dot); } .stepper__line { background: var(--status-approved-dot); } }
+  &__step.is-current .stepper__node { background: var(--status-pending-bg); color: var(--status-pending-fg); box-shadow: 0 0 0 2px var(--status-pending-dot); animation: pulse-ring 2s var(--ease-standard) infinite; }
+  &__step.is-rejected .stepper__node { background: var(--status-rejected-bg); color: var(--status-rejected-fg); box-shadow: 0 0 0 1px var(--status-rejected-dot); }
+  &__step.is-sent-back .stepper__node { background: var(--status-sent-back-bg); color: var(--status-sent-back-fg); box-shadow: 0 0 0 1px var(--status-sent-back-dot); }
+  &__step.is-skipped { opacity: 0.55; .stepper__name { text-decoration: line-through; } }
+  &__step.is-escalated .stepper__node { background: var(--status-escalated-bg); color: var(--status-escalated-fg); box-shadow: 0 0 0 2px var(--status-escalated-dot); }
+  @include mobile {
+    flex-direction: column;
+    gap: 0;
+    &__step { flex-direction: row; min-width: 0; padding: 0 0 16px; gap: 12px; }
+    &__rail { width: auto; flex-direction: column; align-self: stretch; }
+    &__line { width: 2px; height: auto; flex: 1; margin: 6px 0 -10px; }
+    &__body { display: flex; flex-direction: column; gap: 4px; }
+  }
+}
+@keyframes pulse-ring { 0%, 100% { box-shadow: 0 0 0 2px var(--status-pending-dot); } 50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--status-pending-dot) 35%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .stepper__step.is-current .stepper__node { animation: none; } }
+
+// ── Audit timeline ─────────────────────────────────────────────────────────
+.timeline {
+  display: flex;
+  flex-direction: column;
+  &__item { position: relative; display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 12px; padding-bottom: 18px; &::before { content: ''; position: absolute; left: 15px; top: 34px; bottom: 0; width: 2px; background: var(--border); } &:last-child { padding-bottom: 0; &::before { display: none; } } }
+  &__node { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; background: var(--bg-sunken); color: var(--text-secondary); }
+  @each $tone in (approved, rejected, sent-back, withdrawn, cancelled, escalated, pending) {
+    &__item--#{$tone} .timeline__node { @include tone(status, $tone); }
+  }
+  &__item--primary .timeline__node { background: var(--primary-soft); color: var(--primary-text); }
+  &__head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  &__text { font-size: 13.5px; line-height: 20px; strong { font-weight: 700; } }
+  &__time { @include type(small); color: var(--text-tertiary); white-space: nowrap; }
+  &__comment { margin-top: 8px; padding: 10px 12px; border-radius: 4px 12px 12px 12px; background: var(--bg-base); font-size: 13.5px; line-height: 20px; white-space: pre-wrap; }
+  &__tag { margin-top: 6px; display: flex; gap: 6px; flex-wrap: wrap; }
+}
+
+// ── Sticky action bar ──────────────────────────────────────────────────────
+.actionbar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px 12px 18px;
+  border-radius: radius(xl);
+  background: var(--bg-elevated);
+  box-shadow: var(--elev-3);
+  border: 1px solid var(--border);
+  &__info { font-size: 13px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; min-width: 0; }
+  &__buttons { display: flex; gap: 8px; }
+  @include mobile {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    border-radius: 18px 18px 0 0;
+    padding: 10px 12px;
+    &__info { display: none; }
+    &__buttons { width: 100%; > .btn { flex: 1; padding: 0 8px; } }
+  }
+}
+
+// ── Requester context side cards ───────────────────────────────────────────
+.ctx {
+  &__row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; &:last-child { border-bottom: 0; } }
+  &__label { color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+  &__value { font-weight: 700; font-variant-numeric: tabular-nums; }
+  &__overlap { display: flex; align-items: center; gap: 10px; padding: 8px 0; font-size: 13px; }
+}
+
+// ── SLA ring ───────────────────────────────────────────────────────────────
+.sla {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  &__ring { transform: rotate(-90deg); flex: none; }
+  &__track { stroke: var(--gray-200); }
+  &__value { stroke: var(--status-approved-dot); transition: stroke-dashoffset var(--dur-page) var(--ease-standard); }
+  &--warn .sla__value { stroke: var(--status-pending-dot); }
+  &--late .sla__value { stroke: var(--status-rejected-dot); }
+  &--late { color: var(--error-fg); }
+  &--warn { color: var(--warning-fg); }
+}
+
+// ── Comment composer ───────────────────────────────────────────────────────
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  &__chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  &__chip {
+    @include reset-button;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-surface);
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    @include focusable;
+    &:hover { border-color: var(--primary-300); color: var(--primary-text); }
+  }
+}
+
+// Decision summary block inside dialogs
+.decision-sum {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border-radius: radius(lg);
+  background: var(--bg-base);
+  &__title { font-weight: 700; font-size: 14px; }
+  &__sub { font-size: 12.5px; color: var(--text-secondary); }
+}
+
+// Conflict notice (409)
+.conflict {
+  @include card;
+  border: 1px solid var(--warning-line);
+  background: var(--warning-bg);
+  color: var(--warning-fg);
+  box-shadow: none;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  &__title { font-weight: 700; }
+  &__text { font-size: 13.5px; margin-top: 2px; }
+  &__who { margin-top: 10px; display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--bg-surface); color: var(--text-primary); font-size: 13px; }
+  &__actions { margin-top: 12px; display: flex; gap: 8px; }
+}
+
+// Delegated banner
+.delegated-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: radius(lg);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  margin-bottom: 18px;
+  font-size: 13.5px;
+  strong { font-weight: 700; }
+}
+
+// ── Approval inbox ─────────────────────────────────────────────────────────
+.inbox {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  &__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  &__list { @include card; padding: 0; overflow: hidden; }
+  &__bulk { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: var(--primary-50); border-bottom: 1px solid var(--border); font-size: 13px; font-weight: 600; color: var(--primary-text); }
+}
+.inbox-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 2fr) minmax(0, 1.3fr) minmax(0, 1fr) 120px auto;
+  gap: 14px;
+  align-items: center;
+  min-height: 68px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--dur-instant);
+  &:last-child { border-bottom: 0; }
+  &:hover { background: var(--bg-base); }
+  &.is-active { background: var(--primary-50); box-shadow: inset 3px 0 0 var(--primary-600); }
+  &.is-late { box-shadow: inset 3px 0 0 var(--status-rejected-dot); }
+  &__who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  &__name { font-weight: 700; font-size: 14px; @include truncate; }
+  &__sub { font-size: 12.5px; color: var(--text-tertiary); @include truncate; }
+  &__what { font-size: 13.5px; min-width: 0; }
+  &__quick { display: flex; gap: 6px; opacity: 0; transition: opacity var(--dur-fast); }
+  &:hover &__quick, &:focus-within &__quick, &.is-active &__quick { opacity: 1; }
+  @include tablet-down { grid-template-columns: 24px minmax(0, 1fr) auto; &__col-md { display: none; } &__quick { opacity: 1; } }
+  @include mobile { grid-template-columns: minmax(0, 1fr) auto; > .check { display: none; } &__quick { display: none; } }
+}
+.kbd-hint { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; @include type(small); color: var(--text-tertiary); span { display: inline-flex; gap: 6px; align-items: center; } @include tablet-down { display: none; } }
+
+// ── Delegations ────────────────────────────────────────────────────────────
+.dlg-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; @include tablet-down { grid-template-columns: 1fr; } }
+.dlg-card {
+  @include card;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  &__people { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  &__arrow { color: var(--text-tertiary); }
+  &__dates { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--text-secondary); }
+  &__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--text-tertiary); }
+  &--active { box-shadow: var(--elev-1), inset 3px 0 0 var(--status-approved-dot); }
+}
+.window-bar {
+  position: relative;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--gray-100);
+  overflow: hidden;
+  &__fill { position: absolute; top: 0; bottom: 0; left: 0; border-radius: 999px; background: var(--primary); }
+}

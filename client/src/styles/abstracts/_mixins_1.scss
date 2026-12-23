@@ -1,0 +1,76 @@
+// Breakpoints, type scale, focus ring and shared helpers (Foundations page 07)
+@use 'sass:map';
+@use 'sass:list';
+@use 'tokens_1' as t;
+
+// Mobile < 768 · Tablet 768–1024 · Desktop > 1024
+@mixin mobile { @media (max-width: 767.98px) { @content; } }
+@mixin tablet-down { @media (max-width: 1023.98px) { @content; } }
+@mixin tablet { @media (min-width: 768px) and (max-width: 1023.98px) { @content; } }
+@mixin desktop { @media (min-width: 1024px) { @content; } }
+
+@mixin type($name) {
+  $spec: map.get(t.$type, $name);
+  font-size: list.nth($spec, 1);
+  line-height: list.nth($spec, 2);
+  font-weight: list.nth($spec, 3);
+  @if $name == label {
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+  }
+}
+
+@function space($k) { @return map.get(t.$space, $k); }
+@function radius($k) { @return map.get(t.$radius, $k); }
+
+// Focus · 3 px focus ring with 2 px offset, never removed
+@mixin focus-ring {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@mixin focusable {
+  &:focus-visible { @include focus-ring; }
+}
+
+@mixin card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: radius(xl);
+  box-shadow: var(--elev-1);
+}
+
+@mixin truncate {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+@mixin visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@mixin reset-button {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+// Status / role / type pastel pill colours
+@mixin tone($kind, $name) {
+  background: var(--#{$kind}-#{$name}-bg);
+  color: var(--#{$kind}-#{$name}-fg);
+}
